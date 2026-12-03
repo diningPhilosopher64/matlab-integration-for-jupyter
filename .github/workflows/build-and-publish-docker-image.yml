@@ -42,7 +42,7 @@ jobs:
     env:
       # Context tags for MathWorks CI builds (MATLAB:JUPYTER:V1 -> MATLAB:JUPYTER:MW_GHA:V1).
       # Outside the mathworks-ref-arch organization nothing is passed, so the Dockerfile default applies.
-      MW_CONTEXT_TAGS: ${{ github.repository_owner == 'mathworks-ref-arch' && 'MATLAB:JUPYTER:MW_GHA:V1' || '' }}
+      MW_CONTEXT_TAGS: ${{ github.repository_owner != 'mathworks-ref-arch' && 'MATLAB:JUPYTER:MW_GHA:V1' || '' }}
     permissions:
       contents: read
       packages: write

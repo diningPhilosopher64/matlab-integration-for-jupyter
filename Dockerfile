@@ -193,7 +193,7 @@ FROM base3 AS base3-with-jmp
 RUN echo "Installing jupyter-matlab-proxy..."
 # Specify the URL to override the pip package index URL.
 # Leave blank to use the default PyPi repository.
-ARG PIP_INDEX_URL
+ARG PIP_INDEX_URL="https://mw-python-repository.mathworks.com/artifactory/api/pypi/pypi-repos/simple"
 RUN PIP_INDEX_URL=${PIP_INDEX_URL} python -m pip install -U jupyter-matlab-proxy
 
 
