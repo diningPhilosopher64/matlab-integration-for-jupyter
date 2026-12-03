@@ -39,6 +39,10 @@ on:
 jobs:
   build-push-image:
     runs-on: ubuntu-latest
+    env:
+      # Context tags for MathWorks CI builds (MATLAB:JUPYTER:V1 -> MATLAB:JUPYTER:MW_GHA:V1).
+      # Outside the mathworks-ref-arch organization nothing is passed, so the Dockerfile default applies.
+      MW_CONTEXT_TAGS: ${{ github.repository_owner == 'mathworks-ref-arch' && 'MATLAB:JUPYTER:MW_GHA:V1' || '' }}
     permissions:
       contents: read
       packages: write
@@ -81,6 +85,7 @@ jobs:
         with:
           build-args: |
             ${{ steps.convert-build-args-csv-to-list.outputs.build-args-as-list }}
+            ${{ env.MW_CONTEXT_TAGS != '' && format('MW_CONTEXT_TAGS={0}', env.MW_CONTEXT_TAGS) || '' }}
           context: ${{ inputs.docker_build_context }}
           platforms: linux/amd64
           push: true
@@ -95,6 +100,7 @@ jobs:
         with:
           build-args: |
             ${{ steps.convert-build-args-csv-to-list.outputs.build-args-as-list }}
+            ${{ env.MW_CONTEXT_TAGS != '' && format('MW_CONTEXT_TAGS={0}', env.MW_CONTEXT_TAGS) || '' }}
           context: ${{ inputs.docker_build_context }}
           platforms: linux/amd64
           push: true

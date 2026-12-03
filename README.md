@@ -65,6 +65,7 @@ The [Dockerfile](https://github.com/mathworks-ref-arch/matlab-dockerfile/blob/ma
 | [LICENSE_SERVER](#build-an-image-configured-to-use-a-license-server) | The port and hostname of the machine that is running the Network License Manager, using the port@hostname syntax. For example: *27000@MyServerName* | *Unset* |
 | [INSTALL_MATLABENGINE](#build-an-image-with-the-matlab-engine-for-python) | Set this value to install the MATLAB Engine for Python into the image. | *Unset* |
 | [INSTALL_VNC](#build-an-image-with-the-option-to-access-desktop-using-vnc) | Set this value to install the [Jupyter Remote Desktop Proxy](https://github.com/jupyterhub/jupyter-remote-desktop-proxy), which allows you to connect to a traditional desktop using VNC.| *Unset* |
+| [MW_CONTEXT_TAGS](#build-an-image-without-the-context-tag) | Context tag that identifies the image as MATLAB Integration for Jupyter when MATLAB is installed and used. Set to an empty value to build the image without the context tag. | MATLAB:JUPYTER:V1 |
 
 To customize your build, use these arguments with the `docker build` command. See these examples:
 
@@ -123,6 +124,19 @@ To build the default image along with the ability to access an XFCE Desktop usin
 docker build --build-arg INSTALL_VNC=1 -t mifj:R2026b .
 ```
 For more information, see [Jupyter Remote Desktop Proxy (GitHub)](https://github.com/jupyterhub/jupyter-remote-desktop-proxy).
+
+#### Build an Image Without the Context Tag
+
+By default, the image identifies itself to MathWorks as MATLAB Integration for Jupyter using the context tag `MATLAB:JUPYTER:V1`. The tag is sent in two places:
+
+- When the image is built using *mpm*, MATLAB Package Manager includes the tag with the installation information it reports.
+- When the container runs, the tag is set in the `MW_CONTEXT_TAGS` environment variable, and MATLAB and MATLAB Proxy include it with the usage information they report.
+
+To build the image without the context tag, set the `MW_CONTEXT_TAGS` argument to an empty value. MathWorks then cannot tell that the installation and usage come from MATLAB Integration for Jupyter.
+
+```bash
+docker build --build-arg MW_CONTEXT_TAGS= -t mifj:R2026b .
+```
 
 ## Installing MATLAB
 There are 3 ways to include MATLAB in your container image.

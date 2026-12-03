@@ -25,6 +25,11 @@ ARG MATLAB_PRODUCT_LIST="MATLAB"
 # Default installation directory for MATLAB
 ARG MATLAB_INSTALL_LOCATION="/opt/matlab"
 
+# Context tags identifying this reference architecture, passed to mpm as --caller and set as MW_CONTEXT_TAGS.
+# MathWorks CI builds use MATLAB:JUPYTER:MW_GHA:V1, set in .github/workflows/build-and-publish-docker-image.yml.
+# Set to an empty value to build the image without the context tag.
+ARG MW_CONTEXT_TAGS=MATLAB:JUPYTER:V1
+
 # MATLAB_INSTALL_STAGE_SELECTOR selects the build stage from which MATLAB will be derived from.
 # Values are based on the names of the stages that use them: using-mpm, from-mount, from-image
 
@@ -97,6 +102,7 @@ FROM base1 AS install-matlab-using-mpm
 ARG MATLAB_RELEASE
 ARG MATLAB_PRODUCT_LIST
 ARG MATLAB_INSTALL_LOCATION
+ARG MW_CONTEXT_TAGS
 
 WORKDIR /matlab-install
 ARG MSH_MANAGED_INSTALL_ROOT=/usr/local/MathWorks/ServiceHost/
@@ -106,6 +112,7 @@ RUN echo "Installing MATLAB using MPM..."
 RUN wget -q https://www.mathworks.com/mpm/glnxa64/mpm && \ 
     chmod +x mpm \
     && ./mpm install --release=${MATLAB_RELEASE} --destination=${MATLAB_INSTALL_LOCATION} \
+    ${MW_CONTEXT_TAGS:+--caller="${MW_CONTEXT_TAGS}"} \
     --products ${MATLAB_PRODUCT_LIST} \
     || (echo "MPM Installation Failure. See below for more information:" && cat /tmp/mathworks_root.log && false)\
     && rm -f mpm /tmp/mathworks_root.log \
@@ -237,12 +244,13 @@ ENV MLM_LICENSE_FILE=${LICENSE_SERVER}
 FROM base4${NLM} AS final
 
 FROM final
+ARG MW_CONTEXT_TAGS
 RUN echo "Done."
 USER $NB_USER
 
 # Create the MATLAB documents directory
 RUN mkdir -p "${HOME}/Documents/MATLAB"
-ENV MW_CONTEXT_TAGS=MATLAB_PROXY:JUPYTER:V1
+ENV MW_CONTEXT_TAGS="${MW_CONTEXT_TAGS}"
 
 
 #####################################################
